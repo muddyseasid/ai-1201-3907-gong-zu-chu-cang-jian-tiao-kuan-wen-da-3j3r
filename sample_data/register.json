@@ -1,0 +1,154 @@
+{
+  "expected_epoch": 0,
+  "operator": "duty-desk",
+  "records": [
+    {
+      "key": "first",
+      "revision": 1,
+      "title": "换锁与钥匙登记现行条款",
+      "body": "换锁与钥匙登记现行条款。换锁需提交钥匙交接单，生效后通知共同承租人。",
+      "region": "central",
+      "group": "tenancy",
+      "roles": [],
+      "tags": [
+        "换锁",
+        "租约"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "租约"
+      },
+      "starts": 11000,
+      "ends": 14700,
+      "attributes": {
+        "proof": {
+          "observed_at": 11970,
+          "value": 0.97,
+          "method": "manual",
+          "supports": 8
+        },
+        "clause": {
+          "ref": "lock-change",
+          "requires": [
+            {
+              "ref": "shared-keys",
+              "revision": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "private",
+      "revision": 1,
+      "title": "换锁事件房东内部条款",
+      "body": "换锁事件房东内部条款。换锁需提交钥匙交接单，生效后通知共同承租人。\n内部协调记录待复核。",
+      "region": "central",
+      "group": "tenancy",
+      "roles": [
+        "internal"
+      ],
+      "tags": [
+        "换锁",
+        "租约"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "租约"
+      },
+      "starts": 11060,
+      "ends": 15200,
+      "attributes": {
+        "proof": {
+          "observed_at": 11870,
+          "value": 0.84,
+          "method": "manual",
+          "supports": 7
+        },
+        "owners": [
+          "internal"
+        ]
+      }
+    },
+    {
+      "key": "backup",
+      "revision": 1,
+      "title": "换锁例外与交接条款",
+      "body": "换锁例外与交接条款。换锁需提交钥匙交接单，生效后通知共同承租人。\n备选项应由当班人员确认，接受现场更改。",
+      "region": "central",
+      "group": "maintenance",
+      "roles": [],
+      "tags": [
+        "换锁",
+        "租约"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "租约"
+      },
+      "starts": 11120,
+      "ends": 15700,
+      "attributes": {
+        "proof": {
+          "observed_at": 11770,
+          "value": 0.71,
+          "method": "manual",
+          "supports": 6
+        }
+      }
+    },
+    {
+      "key": "unrelated",
+      "revision": 1,
+      "title": "潮损理赔受理条款",
+      "body": "潮损理赔受理条款。请携带当班签收记录。",
+      "region": "central",
+      "group": "claims",
+      "roles": [],
+      "tags": [
+        "潮损理赔受理条款",
+        "租约"
+      ],
+      "facets": {
+        "route": "transfer",
+        "class": "租约"
+      },
+      "starts": 11180,
+      "ends": 16200,
+      "attributes": {
+        "proof": {
+          "observed_at": 11670,
+          "value": 0.58,
+          "method": "manual",
+          "supports": 5
+        }
+      }
+    }
+  ],
+  "policy": {
+    "aliases": {
+      "锁芯更换": "换锁"
+    },
+    "selection": {
+      "character_budget": 240,
+      "per_document": 2
+    },
+    "guard": {},
+    "signal": {},
+    "operation": {
+      "clause_heads": [
+        {
+          "ref": "lock-change",
+          "revision": 1,
+          "topic": "lock",
+          "kind": "amendment"
+        },
+        {
+          "ref": "shared-keys",
+          "revision": 3,
+          "topic": "lock"
+        }
+      ]
+    }
+  }
+}

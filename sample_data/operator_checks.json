@@ -1,0 +1,10 @@
+{
+  "accept": {
+    "lease_topic": "lock"
+  },
+  "deny": {
+    "lease_topic": "damp"
+  },
+  "reason": "CLAUSE_TOPIC_DIFFERS",
+  "evidence": "referenced_count"
+}

@@ -1,0 +1,56 @@
+{
+  "expected_epoch": 1,
+  "operator": "evening-desk",
+  "records": [
+    {
+      "key": "first",
+      "revision": 2,
+      "title": "换锁与钥匙登记现行条款",
+      "body": "换锁与钥匙登记现行条款。换锁需提交钥匙交接单，生效后通知共同承租人。",
+      "region": "central",
+      "group": "tenancy",
+      "roles": [],
+      "tags": [
+        "换锁",
+        "租约"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "租约"
+      },
+      "starts": 11000,
+      "ends": 14700,
+      "attributes": {
+        "proof": {
+          "observed_at": 14300,
+          "method": "manual",
+          "value": 0.98
+        },
+        "clause": {
+          "ref": "lock-change",
+          "requires": [
+            {
+              "ref": "shared-keys",
+              "revision": 3
+            }
+          ]
+        },
+        "owners": [
+          "internal"
+        ]
+      }
+    },
+    {
+      "key": "delayed-error",
+      "title": "换锁与钥匙登记现行条款",
+      "starts": 15001,
+      "ends": 15000
+    }
+  ],
+  "remove": [
+    {
+      "key": "unrelated",
+      "revision": 2
+    }
+  ]
+}
