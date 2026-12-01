@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-from ..model import integer, number
+from ..model import ContractError, integer, number
 from .contracts import canonical_order, render
 
 
@@ -12,15 +12,20 @@ class CitationPolicy:
     per_doc: int
     requested_characters: int
     minimum_matches: int
+    pageable: bool
 
 
 def configure(rule):
     params = rule.settings
+    pageable = params.get('pageable', True)
+    if type(pageable) is not bool:
+        raise ContractError('pageable: BOOLEAN_REQUIRED')
     return CitationPolicy(number(params.get('min_passage', .08), 'min passage'),
                           integer(params.get('character_budget', 420), 'character budget', 16, 2400),
                           integer(params.get('per_document', 1), 'per_document', 1, 4),
                           integer(params.get('maximum_quote',240),'maximum quote',16,2400),
-                          integer(params.get('minimum_overlap',0),'minimum overlap',0,50))
+                          integer(params.get('minimum_overlap',0),'minimum overlap',0,50),
+                          pageable)
 
 
 def claim(row, evidence, current):
@@ -75,30 +80,44 @@ def citation_focus(quotes):
             'retained_characters':sum(len(line['quote']) for line in quotes),'integrity':stream.hexdigest()}
 
 
-def decide(snapshot, request, cohort, pool, limit, rule):
-    citations, matches, emitted = [], [], set()
+def decide(snapshot, request, cohort, pool, limit, rule, offset=0):
+    # 整轮一次性按规范顺序遍历：字数预算与单篇引文上限在整轮内累计消耗，
+    # 原文摘要去重也跨段生效。随后只切出 offset 起的一段，保证各段合起来
+    # 不漏条、不重复同一条原文；同一快照下重算结果确定，续答无需保存正文。
+    emitted = set()
     remaining = rule.budget
     omitted = {}
+    sequence = []
     for hit in canonical_order(pool):
-        if len(matches) >= limit:
-            break
         maximum = rule.per_doc
+        own = []
         for piece in hit.evidence:
             if not maximum or not accept_quote(piece,remaining,rule):
                 continue
             result = claim(hit.row, piece, snapshot.version)
             if result is None or len(result['quote']) > remaining or result['digest'] in emitted:
                 continue
-            citations.append(result)
+            own.append(result)
             emitted.add(result['digest'])
             remaining -= len(result['quote'])
             maximum -= 1
-        if maximum < rule.per_doc:
-            matches.append(render(hit))
+        if own:
+            sequence.append((render(hit), own))
         else:
             cause = omitted_reason(hit,(),remaining,rule)
             omitted[cause] = omitted.get(cause,0)+1
+    if offset and offset >= len(sequence):
+        raise ContractError('INVALID_CONTINUATION')
+    page_end = offset + limit
+    page = sequence[offset:page_end]
+    matches = [item for item, _ in page]
+    citations = [quote for _, quotes in page for quote in quotes]
+    consumed_through_page = sum(len(quote['quote']) for _, quotes in sequence[:page_end]
+                                for quote in quotes)
+    following = page_end if page_end < len(sequence) else None
     rationale = 'EXTRACTED_WITH_CITATIONS' if citations else 'NO_VISIBLE_SUPPORT'
     return {'items': matches, 'citations': citations, 'answer': '\n'.join(hit['quote'] for hit in citations),
-            'decision': rationale, 'unused_characters': remaining, 'source_coverage':source_coverage(citations),
-            'omitted_support': omitted, 'focus':citation_focus(citations)}
+            'decision': rationale, 'unused_characters': rule.budget-consumed_through_page,
+            'source_coverage':source_coverage(citations),
+            'omitted_support': omitted, 'focus':citation_focus(citations),
+            'next_offset': following}

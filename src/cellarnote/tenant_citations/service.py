@@ -1,5 +1,5 @@
-from ..model import ContractError
 from .contracts import DisplayPolicy, demand_limit, surviving
+from .continuation import issue, offset_for
 from .quotes import configure, decide
 
 
@@ -12,9 +12,10 @@ def choose(snapshot, request, cohort, candidates):
     policy = configure(plan)
     eligible = surviving(candidates, plan)
     limit = demand_limit(request, plan)
-    if request.cursor and not getattr(policy, 'pageable', False):
-        raise ContractError('PAGING_UNSUPPORTED')
-    out = decide(snapshot, request, cohort, eligible, limit, policy)
+    offset = offset_for(request, snapshot, policy)
+    out = decide(snapshot, request, cohort, eligible, limit, policy, offset)
+    following = out.pop('next_offset')
+    out['continuation'] = issue(request, snapshot, following) if following is not None and policy.pageable else None
     out['below_floor'] = len(candidates)-len(eligible)
     out.setdefault('status', 'ready' if out['items'] else 'no_match')
     return out
